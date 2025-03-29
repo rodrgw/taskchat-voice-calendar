@@ -1,0 +1,7 @@
+struct Transacao: Identifiable {
+    var id = UUID()
+    var descricao: String
+    var valor: Double
+    var categoria: String
+    var data: Date
+}

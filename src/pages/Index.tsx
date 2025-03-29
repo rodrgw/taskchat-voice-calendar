@@ -1,11 +1,58 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+
+import { useTheme } from "@/contexts/ThemeContext";
+import ChatContainer from "@/components/ChatContainer";
+import TaskCalendar from "@/components/TaskCalendar";
+import { Button } from "@/components/ui/button";
+import { Moon, Sun } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Index = () => {
+  const { theme, toggleTheme } = useTheme();
+  const isMobile = useIsMobile();
+
+  if (isMobile) {
+    return (
+      <div className="flex flex-col h-screen">
+        <div className="p-2 flex justify-end">
+          <Button variant="ghost" size="icon" onClick={toggleTheme}>
+            {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </Button>
+        </div>
+        
+        <Tabs defaultValue="chat" className="flex-1 flex flex-col">
+          <TabsList className="mx-auto">
+            <TabsTrigger value="chat">Chat</TabsTrigger>
+            <TabsTrigger value="calendar">Calendar</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="chat" className="flex-1 flex flex-col">
+            <ChatContainer />
+          </TabsContent>
+          
+          <TabsContent value="calendar" className="flex-1 p-4">
+            <TaskCalendar />
+          </TabsContent>
+        </Tabs>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-gray-600">Start building your amazing project here!</p>
+    <div className="flex flex-col h-screen">
+      <div className="p-4 flex justify-end">
+        <Button variant="ghost" size="icon" onClick={toggleTheme}>
+          {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        </Button>
+      </div>
+      
+      <div className="flex flex-1 overflow-hidden">
+        <div className="w-[60%] border-r">
+          <ChatContainer />
+        </div>
+        <div className="w-[40%] p-6 overflow-y-auto">
+          <TaskCalendar />
+        </div>
       </div>
     </div>
   );

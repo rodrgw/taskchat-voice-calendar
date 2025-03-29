@@ -36,8 +36,21 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
     }
   };
 
-  // Verifica se a mensagem é sobre um alarme
-  const isAlarmMessage = !message.isUser && message.text.includes("⏰ Alarme configurado");
+  // Verificar se a mensagem é sobre um alarme
+  const isAlarmMessage = !message.isUser && message.text.includes("⏰ Alarme");
+  
+  // Verificar se a mensagem contém informações sobre exclusões de datas
+  const hasExclusionInfo = isAlarmMessage && message.text.includes("não tocará em:");
+  
+  // Dividir a mensagem do alarme para formatação melhor (parte principal e exclusões)
+  let alarmMainText = message.text;
+  let alarmExclusionText = "";
+  
+  if (hasExclusionInfo) {
+    const parts = message.text.split(/\n|\(|\)/);
+    alarmMainText = parts[0].trim();
+    alarmExclusionText = parts.length > 1 ? parts[1].trim() : "";
+  }
 
   if (message.isUser) {
     return (
@@ -100,7 +113,16 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
       <div className="flex mb-4">
         <div className="space-y-1 max-w-[80%]">
           <div className={cn("chat-bubble-app", isAlarmMessage && "bg-amber-500/20 border-amber-500/30")}>
-            {message.text}
+            {hasExclusionInfo ? (
+              <>
+                <div>{alarmMainText}</div>
+                <div className="mt-2 text-sm opacity-80 border-t border-amber-500/30 pt-1">
+                  {alarmExclusionText}
+                </div>
+              </>
+            ) : (
+              message.text
+            )}
             {isAlarmMessage && (
               <div className="mt-2 flex justify-end">
                 <AlarmClock className="h-4 w-4 text-amber-500" />

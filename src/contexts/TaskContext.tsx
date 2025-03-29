@@ -1,8 +1,8 @@
-
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { TaskMessage, RecurrenceType, Alarm } from "@/types";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
+import { isSameDay } from "date-fns";
 
 interface TaskContextType {
   messages: TaskMessage[];
@@ -11,7 +11,7 @@ interface TaskContextType {
   addSystemMessage: (text: string) => void;
   toggleTaskComplete: (id: string) => void;
   clearMessages: () => void;
-  addAlarm: (time: Date, label: string) => void;
+  addAlarm: (time: Date, label: string, recurrence?: RecurrenceType, excludeDates?: Date[]) => void;
   removeAlarm: (id: string) => void;
 }
 
@@ -52,32 +52,56 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem("alarms", JSON.stringify(alarms));
   }, [alarms]);
 
-  // Verificar alarmes a cada minuto
   useEffect(() => {
     const checkAlarms = () => {
       const now = new Date();
       alarms.forEach(alarm => {
         const alarmTime = new Date(alarm.time);
-        if (!alarm.triggered && 
+        
+        if (alarm.recurrence) {
+          const shouldTriggerRecurring = 
             now.getHours() === alarmTime.getHours() && 
-            now.getMinutes() === alarmTime.getMinutes()) {
-          toast.info(`Alarme: ${alarm.label}`, {
-            duration: 10000,
-          });
+            now.getMinutes() === alarmTime.getMinutes() &&
+            (!alarm.lastTriggered || !isSameDay(now, new Date(alarm.lastTriggered)));
           
-          // Marcar como acionado
-          setAlarms(prev => prev.map(a => 
-            a.id === alarm.id ? {...a, triggered: true} : a
-          ));
+          const isExcluded = alarm.excludeDates?.some(date => 
+            isSameDay(now, new Date(date))
+          );
+
+          if (shouldTriggerRecurring && !isExcluded) {
+            triggerAlarm(alarm);
+            
+            setAlarms(prev => prev.map(a => 
+              a.id === alarm.id ? {...a, lastTriggered: new Date()} : a
+            ));
+          }
+        } else {
+          const shouldTriggerOneTime = 
+            !alarm.triggered && 
+            now.getHours() === alarmTime.getHours() && 
+            now.getMinutes() === alarmTime.getMinutes();
           
-          // Tocar som de alarme (opcional)
-          const audio = new Audio("/alarm-sound.mp3");
-          audio.play().catch(err => console.error("Erro ao tocar som de alarme:", err));
+          if (shouldTriggerOneTime) {
+            triggerAlarm(alarm);
+            
+            setAlarms(prev => prev.map(a => 
+              a.id === alarm.id ? {...a, triggered: true, lastTriggered: new Date()} : a
+            ));
+          }
         }
       });
     };
 
-    const interval = setInterval(checkAlarms, 60000); // Verificar a cada minuto
+    const triggerAlarm = (alarm: Alarm) => {
+      toast.info(`Alarme: ${alarm.label}`, {
+        duration: 10000,
+      });
+      
+      const audio = new Audio("/alarm-sound.mp3");
+      audio.play().catch(err => console.error("Erro ao tocar som de alarme:", err));
+    };
+
+    const interval = setInterval(checkAlarms, 60000);
     
     return () => clearInterval(interval);
   }, [alarms]);
@@ -96,30 +120,101 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     setMessages((prev) => [...prev, newMessage]);
     
-    // Processar a mensagem para determinar se é uma tarefa ou um alarme
     processUserMessage(text, recurrence, dueDate, notes);
   };
 
   const processUserMessage = (text: string, recurrence?: RecurrenceType, dueDate?: Date, notes?: string) => {
-    // Detecção simples de palavras-chave para simular NLP
     const taskKeywords = ["adicionar", "criar", "lembrar", "agendar", "tarefa", "compromisso", "reunião", "encontro", "marcar"];
     const alarmKeywords = ["alarme", "despertador", "acordar", "despertar", "alerta"];
     
     const containsTaskKeyword = taskKeywords.some(keyword => text.toLowerCase().includes(keyword));
     const containsAlarmKeyword = alarmKeywords.some(keyword => text.toLowerCase().includes(keyword));
     
-    // Tenta extrair horários da mensagem (formato simples)
-    const timeRegex = /(\d{1,2})[:\h](\d{2})(?:\s*(am|pm|AM|PM))?/;
-    const timeMatch = text.match(timeRegex);
+    const recurringAlarmPattern = /alarme.*todos.*(os)?\s*(dias|segundas|terças|quartas|quintas|sextas|sábados|domingos).*(\d{1,2})[:\h](\d{2})/i;
+    const timePattern = /(\d{1,2})[:\h](\d{2})(?:\s*(am|pm|AM|PM))?/;
+    const dateExclusionPattern = /(menos|exceto|tirando|não).*(dia|data)?\s*(\d{1,2})?\s*(de)?\s*(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)?\s*(de)?\s*(\d{4})?/i;
     
     setTimeout(() => {
+      if (recurringAlarmPattern.test(text.toLowerCase())) {
+        const timeMatch = text.match(timePattern);
+        const exclusionMatch = text.match(dateExclusionPattern);
+        
+        if (timeMatch) {
+          let hours = parseInt(timeMatch[1]);
+          const minutes = parseInt(timeMatch[2]);
+          const period = timeMatch[3]?.toLowerCase();
+          
+          if (period === 'pm' && hours < 12) {
+            hours += 12;
+          } else if (period === 'am' && hours === 12) {
+            hours = 0;
+          }
+          
+          const now = new Date();
+          const alarmTime = new Date();
+          alarmTime.setHours(hours, minutes, 0, 0);
+          
+          let alarmLabel = text.replace(/alarme|todos os dias|diariamente/gi, '').trim();
+          alarmLabel = alarmLabel.replace(timePattern, '').trim();
+          alarmLabel = alarmLabel.replace(dateExclusionPattern, '').trim();
+          
+          if (!alarmLabel) {
+            alarmLabel = "Alarme diário";
+          }
+          
+          const excludeDates: Date[] = [];
+          
+          if (exclusionMatch) {
+            const day = exclusionMatch[3] ? parseInt(exclusionMatch[3]) : null;
+            const monthStr = exclusionMatch[5]?.toLowerCase();
+            const year = exclusionMatch[7] ? parseInt(exclusionMatch[7]) : null;
+            
+            if (day) {
+              const exclusionDate = new Date();
+              
+              const monthMap: {[key: string]: number} = {
+                'janeiro': 0, 'fevereiro': 1, 'março': 2, 'abril': 3,
+                'maio': 4, 'junho': 5, 'julho': 6, 'agosto': 7,
+                'setembro': 8, 'outubro': 9, 'novembro': 10, 'dezembro': 11
+              };
+              
+              if (monthStr && monthMap[monthStr] !== undefined) {
+                exclusionDate.setMonth(monthMap[monthStr]);
+              }
+              
+              exclusionDate.setDate(day);
+              
+              if (year) {
+                exclusionDate.setFullYear(year);
+              }
+              
+              excludeDates.push(exclusionDate);
+            }
+          }
+          
+          addAlarm(alarmTime, alarmLabel, RecurrenceType.DAILY, excludeDates.length > 0 ? excludeDates : undefined);
+          
+          let confirmMessage = `⏰ Alarme diário configurado para ${alarmTime.getHours()}:${alarmTime.getMinutes().toString().padStart(2, '0')}: ${alarmLabel}`;
+          
+          if (excludeDates.length > 0) {
+            const excludeDateStr = excludeDates.map(date => 
+              `${date.getDate()} de ${new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date)} de ${date.getFullYear()}`
+            ).join(', ');
+            
+            confirmMessage += `\n(Este alarme não tocará em: ${excludeDateStr})`;
+          }
+          
+          addSystemMessage(confirmMessage);
+          toast.success("Alarme recorrente criado com sucesso!");
+          return;
+        }
+      }
+      
       if (containsAlarmKeyword && timeMatch) {
-        // Criar um alarme a partir da mensagem
         let hours = parseInt(timeMatch[1]);
         const minutes = parseInt(timeMatch[2]);
         const period = timeMatch[3]?.toLowerCase();
         
-        // Ajustar para formato 24h se necessário
         if (period === 'pm' && hours < 12) {
           hours += 12;
         } else if (period === 'am' && hours === 12) {
@@ -130,20 +225,8 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const alarmTime = new Date();
         alarmTime.setHours(hours, minutes, 0, 0);
         
-        // Se o horário já passou hoje, definir para amanhã
-        if (alarmTime < now) {
-          alarmTime.setDate(alarmTime.getDate() + 1);
-        }
-        
-        // Extrair descrição do alarme
-        let alarmLabel = text.replace(/alarme|despertador|acordar|despertar|alerta/gi, '').trim();
-        alarmLabel = alarmLabel.replace(timeRegex, '').trim();
-        if (!alarmLabel) {
-          alarmLabel = "Alarme";
-        }
-        
-        addAlarm(alarmTime, alarmLabel);
-        addSystemMessage(`⏰ Alarme configurado para ${alarmTime.toLocaleTimeString('pt-BR')}: ${alarmLabel}`);
+        addAlarm(alarmTime, text.replace(/alarme|despertador|acordar|despertar|alerta/gi, '').trim(), undefined, undefined);
+        addSystemMessage(`⏰ Alarme configurado para ${alarmTime.toLocaleTimeString('pt-BR')}: ${text.replace(/alarme|despertador|acordar|despertar|alerta/gi, '').trim()}`);
         toast.success("Alarme criado com sucesso!");
       } else if (containsTaskKeyword) {
         addSystemMessage(`✅ Tarefa adicionada: "${text}"`);
@@ -187,7 +270,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       )
     );
     
-    // Encontra a mensagem
     const message = messages.find(m => m.id === id);
     if (message) {
       const newStatus = !message.completed;
@@ -209,17 +291,34 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     toast.info("Todas as mensagens foram apagadas");
   };
 
-  const addAlarm = (time: Date, label: string) => {
+  const addAlarm = (time: Date, label: string, recurrence?: RecurrenceType, excludeDates?: Date[]) => {
     const newAlarm: Alarm = {
       id: uuidv4(),
       time,
       label,
       triggered: false,
-      createdAt: new Date()
+      createdAt: new Date(),
+      recurrence,
+      excludeDates
     };
     
     setAlarms((prev) => [...prev, newAlarm]);
-    addSystemMessage(`⏰ Alarme configurado para ${time.toLocaleTimeString('pt-BR')}: ${label}`);
+
+    let message = `⏰ Alarme configurado para ${time.toLocaleTimeString('pt-BR')}: ${label}`;
+    
+    if (recurrence) {
+      message = `⏰ Alarme ${recurrence.toLowerCase()} configurado para ${time.getHours()}:${time.getMinutes().toString().padStart(2, '0')}: ${label}`;
+      
+      if (excludeDates && excludeDates.length > 0) {
+        const excludeDateStr = excludeDates.map(date => 
+          `${date.getDate()} de ${new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date)} de ${date.getFullYear()}`
+        ).join(', ');
+        
+        message += `\n(Este alarme não tocará em: ${excludeDateStr})`;
+      }
+    }
+    
+    addSystemMessage(message);
   };
 
   const removeAlarm = (id: string) => {

@@ -35,4 +35,8 @@ export interface Alarm {
   label: string;
   triggered: boolean;
   createdAt: Date;
+  recurrence?: RecurrenceType;
+  excludeDates?: Date[];
+  lastTriggered?: Date;
 }
+

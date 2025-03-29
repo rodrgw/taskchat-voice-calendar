@@ -2,10 +2,11 @@
 import React from "react";
 import { TaskMessage } from "@/types";
 import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTask } from "@/contexts/TaskContext";
 import { cn } from "@/lib/utils";
-import { Check, Share2, Calendar, Clock } from "lucide-react";
+import { Calendar, Clock, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -18,10 +19,10 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
   const isTask = message.isUser && (message.dueDate || message.recurrence);
   
   const handleShare = () => {
-    // In a real app, we'd use the Web Share API if available
+    // Em um app real, usaríamos a Web Share API se disponível
     navigator.clipboard.writeText(message.text)
-      .then(() => toast.success("Task copied to clipboard"))
-      .catch(() => toast.error("Failed to copy task"));
+      .then(() => toast.success("Tarefa copiada para a área de transferência"))
+      .catch(() => toast.error("Falha ao copiar tarefa"));
   };
   
   const getTimeString = () => {
@@ -29,9 +30,9 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
       const timestamp = typeof message.timestamp === 'string' 
         ? new Date(message.timestamp) 
         : message.timestamp;
-      return formatDistanceToNow(timestamp, { addSuffix: true });
+      return formatDistanceToNow(timestamp, { addSuffix: true, locale: ptBR });
     } catch (e) {
-      return "recently";
+      return "recentemente";
     }
   };
 
@@ -53,13 +54,19 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
               message.completed && "opacity-50 line-through"
             )}>
               {message.text}
+              
+              {message.notes && (
+                <div className="mt-2 text-sm opacity-80 border-t border-white/20 pt-1">
+                  {message.notes}
+                </div>
+              )}
             </div>
             
             <div className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
               {message.dueDate && (
                 <span className="flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
-                  {new Date(message.dueDate).toLocaleDateString()}
+                  {new Date(message.dueDate).toLocaleDateString('pt-BR')}
                 </span>
               )}
               
@@ -77,7 +84,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
           <Button 
             variant="ghost" 
             size="icon" 
-            className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+            className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity rounded-full"
             onClick={handleShare}
           >
             <Share2 className="h-4 w-4" />

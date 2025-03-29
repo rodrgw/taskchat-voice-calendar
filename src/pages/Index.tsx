@@ -15,15 +15,15 @@ const Index = () => {
     return (
       <div className="flex flex-col h-screen">
         <div className="p-2 flex justify-end">
-          <Button variant="ghost" size="icon" onClick={toggleTheme}>
+          <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
             {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </Button>
         </div>
         
         <Tabs defaultValue="chat" className="flex-1 flex flex-col">
-          <TabsList className="mx-auto">
-            <TabsTrigger value="chat">Chat</TabsTrigger>
-            <TabsTrigger value="calendar">Calendar</TabsTrigger>
+          <TabsList className="mx-auto rounded-full">
+            <TabsTrigger value="chat" className="rounded-full px-6">Chat</TabsTrigger>
+            <TabsTrigger value="calendar" className="rounded-full px-6">Calendário</TabsTrigger>
           </TabsList>
           
           <TabsContent value="chat" className="flex-1 flex flex-col">
@@ -41,7 +41,7 @@ const Index = () => {
   return (
     <div className="flex flex-col h-screen">
       <div className="p-4 flex justify-end">
-        <Button variant="ghost" size="icon" onClick={toggleTheme}>
+        <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
           {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </Button>
       </div>

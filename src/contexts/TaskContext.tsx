@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from "uuid";
 
 interface TaskContextType {
   messages: TaskMessage[];
-  addUserMessage: (text: string, recurrence?: RecurrenceType, dueDate?: Date) => void;
+  addUserMessage: (text: string, recurrence?: RecurrenceType, dueDate?: Date, notes?: string) => void;
   addSystemMessage: (text: string) => void;
   toggleTaskComplete: (id: string) => void;
   clearMessages: () => void;
@@ -26,7 +26,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return savedMessages ? JSON.parse(savedMessages) : [
       {
         id: "initial-1",
-        text: "Welcome to TaskChat! You can add tasks by typing or using voice commands.",
+        text: "Bem-vindo ao Assistente de Tarefas! Você pode adicionar tarefas digitando ou usando comandos de voz.",
         isUser: false,
         timestamp: new Date(),
       }
@@ -37,7 +37,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem("chatMessages", JSON.stringify(messages));
   }, [messages]);
 
-  const addUserMessage = (text: string, recurrence?: RecurrenceType, dueDate?: Date) => {
+  const addUserMessage = (text: string, recurrence?: RecurrenceType, dueDate?: Date, notes?: string) => {
     const newMessage: TaskMessage = {
       id: uuidv4(),
       text,
@@ -45,35 +45,40 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       timestamp: new Date(),
       recurrence,
       dueDate,
+      notes,
       completed: false,
     };
     
     setMessages((prev) => [...prev, newMessage]);
     
-    // Process the message to determine if it's a task
-    processUserMessage(text, recurrence, dueDate);
+    // Processar a mensagem para determinar se é uma tarefa
+    processUserMessage(text, recurrence, dueDate, notes);
   };
 
-  const processUserMessage = (text: string, recurrence?: RecurrenceType, dueDate?: Date) => {
-    // Simple keyword detection to simulate NLP
-    const taskKeywords = ["add", "create", "remind", "schedule", "task", "todo", "meeting", "appointment"];
+  const processUserMessage = (text: string, recurrence?: RecurrenceType, dueDate?: Date, notes?: string) => {
+    // Detecção simples de palavras-chave para simular NLP
+    const taskKeywords = ["adicionar", "criar", "lembrar", "agendar", "tarefa", "compromisso", "reunião", "encontro", "marcar"];
     const containsTaskKeyword = taskKeywords.some(keyword => text.toLowerCase().includes(keyword));
     
     setTimeout(() => {
       if (containsTaskKeyword) {
-        addSystemMessage(`✅ Task added: "${text}"`);
+        addSystemMessage(`✅ Tarefa adicionada: "${text}"`);
         
         if (recurrence && recurrence !== RecurrenceType.NONE) {
-          addSystemMessage(`⏰ Set to repeat: ${recurrence}`);
+          addSystemMessage(`⏰ Configurada para repetir: ${recurrence}`);
         }
         
         if (dueDate) {
-          addSystemMessage(`📅 Due: ${dueDate.toLocaleDateString()} at ${dueDate.toLocaleTimeString()}`);
+          addSystemMessage(`📅 Prazo: ${dueDate.toLocaleDateString('pt-BR')} às ${dueDate.toLocaleTimeString('pt-BR')}`);
         }
         
-        toast.success("Task created successfully!");
+        if (notes) {
+          addSystemMessage(`📝 Notas adicionadas à tarefa.`);
+        }
+        
+        toast.success("Tarefa criada com sucesso!");
       } else {
-        addSystemMessage("I didn't recognize that as a task. Try saying something like 'Add meeting with John tomorrow at 3pm'");
+        addSystemMessage("Não reconheci isso como uma tarefa. Tente dizer algo como 'Adicionar reunião com João amanhã às 15h'");
       }
     }, 500);
   };
@@ -97,17 +102,27 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : message
       )
     );
+    
+    // Encontra a mensagem
+    const message = messages.find(m => m.id === id);
+    if (message) {
+      const newStatus = !message.completed;
+      toast.success(newStatus 
+        ? `Tarefa concluída: ${message.text}` 
+        : `Tarefa reaberta: ${message.text}`
+      );
+    }
   };
 
   const clearMessages = () => {
     const initialMessage = {
       id: uuidv4(),
-      text: "All messages cleared. You can start fresh!",
+      text: "Todas as mensagens foram apagadas. Você pode começar de novo!",
       isUser: false,
       timestamp: new Date(),
     };
     setMessages([initialMessage]);
-    toast.info("All messages cleared");
+    toast.info("Todas as mensagens foram apagadas");
   };
 
   return (

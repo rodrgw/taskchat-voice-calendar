@@ -22,33 +22,33 @@ const ChatContainer: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Scroll to bottom when messages change
+    // Scroll para o final quando as mensagens mudarem
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex justify-between items-center p-4 border-b">
-        <h2 className="font-semibold text-xl">TaskChat</h2>
+        <h2 className="font-semibold text-xl">Assistente de Tarefas</h2>
         
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="ios-button">
               <Trash2 className="h-4 w-4 mr-2" />
-              Clear Chat
+              Limpar Chat
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          <AlertDialogContent className="glassmorphism">
             <AlertDialogHeader>
-              <AlertDialogTitle>Clear all messages?</AlertDialogTitle>
+              <AlertDialogTitle>Limpar todas as mensagens?</AlertDialogTitle>
               <AlertDialogDescription>
-                This will delete all your chat history and tasks. This action cannot be undone.
+                Isso excluirá todo o histórico de chat e tarefas. Esta ação não pode ser desfeita.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={clearMessages}>
-                Yes, clear all
+              <AlertDialogCancel className="ios-button">Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={clearMessages} className="ios-button">
+                Sim, limpar tudo
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

@@ -1,10 +1,11 @@
 
 export enum RecurrenceType {
-  NONE = "None",
-  DAILY = "Daily",
-  WEEKLY = "Weekly",
-  MONTHLY = "Monthly",
-  YEARLY = "Yearly"
+  NONE = "Nenhuma",
+  DAILY = "Diária",
+  WEEKLY = "Semanal",
+  MONTHLY = "Mensal",
+  YEARLY = "Anual",
+  CUSTOM = "Personalizada"
 }
 
 export interface TaskMessage {
@@ -16,6 +17,7 @@ export interface TaskMessage {
   completed?: boolean;
   dueDate?: Date;
   notes?: string;
+  attachment?: string;
 }
 
 export interface CalendarEvent {

@@ -96,17 +96,56 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     setMessages((prev) => [...prev, newMessage]);
     
-    // Processar a mensagem para determinar se é uma tarefa
+    // Processar a mensagem para determinar se é uma tarefa ou um alarme
     processUserMessage(text, recurrence, dueDate, notes);
   };
 
   const processUserMessage = (text: string, recurrence?: RecurrenceType, dueDate?: Date, notes?: string) => {
     // Detecção simples de palavras-chave para simular NLP
     const taskKeywords = ["adicionar", "criar", "lembrar", "agendar", "tarefa", "compromisso", "reunião", "encontro", "marcar"];
+    const alarmKeywords = ["alarme", "despertador", "acordar", "despertar", "alerta"];
+    
     const containsTaskKeyword = taskKeywords.some(keyword => text.toLowerCase().includes(keyword));
+    const containsAlarmKeyword = alarmKeywords.some(keyword => text.toLowerCase().includes(keyword));
+    
+    // Tenta extrair horários da mensagem (formato simples)
+    const timeRegex = /(\d{1,2})[:\h](\d{2})(?:\s*(am|pm|AM|PM))?/;
+    const timeMatch = text.match(timeRegex);
     
     setTimeout(() => {
-      if (containsTaskKeyword) {
+      if (containsAlarmKeyword && timeMatch) {
+        // Criar um alarme a partir da mensagem
+        let hours = parseInt(timeMatch[1]);
+        const minutes = parseInt(timeMatch[2]);
+        const period = timeMatch[3]?.toLowerCase();
+        
+        // Ajustar para formato 24h se necessário
+        if (period === 'pm' && hours < 12) {
+          hours += 12;
+        } else if (period === 'am' && hours === 12) {
+          hours = 0;
+        }
+        
+        const now = new Date();
+        const alarmTime = new Date();
+        alarmTime.setHours(hours, minutes, 0, 0);
+        
+        // Se o horário já passou hoje, definir para amanhã
+        if (alarmTime < now) {
+          alarmTime.setDate(alarmTime.getDate() + 1);
+        }
+        
+        // Extrair descrição do alarme
+        let alarmLabel = text.replace(/alarme|despertador|acordar|despertar|alerta/gi, '').trim();
+        alarmLabel = alarmLabel.replace(timeRegex, '').trim();
+        if (!alarmLabel) {
+          alarmLabel = "Alarme";
+        }
+        
+        addAlarm(alarmTime, alarmLabel);
+        addSystemMessage(`⏰ Alarme configurado para ${alarmTime.toLocaleTimeString('pt-BR')}: ${alarmLabel}`);
+        toast.success("Alarme criado com sucesso!");
+      } else if (containsTaskKeyword) {
         addSystemMessage(`✅ Tarefa adicionada: "${text}"`);
         
         if (recurrence && recurrence !== RecurrenceType.NONE) {
@@ -123,7 +162,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
         
         toast.success("Tarefa criada com sucesso!");
       } else {
-        addSystemMessage("Não reconheci isso como uma tarefa. Tente dizer algo como 'Adicionar reunião com João amanhã às 15h'");
+        addSystemMessage("Não reconheci isso como uma tarefa ou alarme. Tente dizer algo como 'Adicionar reunião com João amanhã às 15h' ou 'Alarme para 7:30 acordar'");
       }
     }, 500);
   };

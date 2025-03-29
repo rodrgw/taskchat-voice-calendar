@@ -6,7 +6,7 @@ import { ptBR } from "date-fns/locale";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTask } from "@/contexts/TaskContext";
 import { cn } from "@/lib/utils";
-import { Calendar, Clock, Share2 } from "lucide-react";
+import { Calendar, Clock, Share2, AlarmClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -35,6 +35,9 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
       return "recentemente";
     }
   };
+
+  // Verifica se a mensagem é sobre um alarme
+  const isAlarmMessage = !message.isUser && message.text.includes("⏰ Alarme configurado");
 
   if (message.isUser) {
     return (
@@ -96,8 +99,13 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
     return (
       <div className="flex mb-4">
         <div className="space-y-1 max-w-[80%]">
-          <div className="chat-bubble-app">
+          <div className={cn("chat-bubble-app", isAlarmMessage && "bg-amber-500/20 border-amber-500/30")}>
             {message.text}
+            {isAlarmMessage && (
+              <div className="mt-2 flex justify-end">
+                <AlarmClock className="h-4 w-4 text-amber-500" />
+              </div>
+            )}
           </div>
           <div className="text-xs text-muted-foreground pl-1">
             {getTimeString()}

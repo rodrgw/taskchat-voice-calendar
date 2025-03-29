@@ -18,7 +18,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Mic, MicOff, Send, Paperclip, AlarmClock } from "lucide-react";
+import { CalendarIcon, Mic, MicOff, Send, Paperclip, AlarmClock, HelpCircle } from "lucide-react";
 import { RecurrenceType } from "@/types";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useTask } from "@/contexts/TaskContext";
@@ -26,6 +26,12 @@ import { extractDateFromText } from "@/utils/calendarUtils";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { TimePickerInput } from "@/components/TimePickerInput";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const ChatInput: React.FC = () => {
   const [inputText, setInputText] = useState("");
@@ -36,6 +42,7 @@ const ChatInput: React.FC = () => {
   const [alarmTime, setAlarmTime] = useState<Date>(new Date());
   const [alarmLabel, setAlarmLabel] = useState<string>("");
   const [showAlarmDialog, setShowAlarmDialog] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   
   const { addUserMessage, addAlarm } = useTask();
@@ -214,6 +221,22 @@ const ChatInput: React.FC = () => {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+          
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button 
+                type="button" 
+                variant="outline" 
+                className="ios-button"
+                onClick={() => setShowHelp(!showHelp)}
+              >
+                <HelpCircle className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Ajuda</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
         
         {showNotesInput && (
@@ -224,13 +247,24 @@ const ChatInput: React.FC = () => {
             className="ios-input"
           />
         )}
+        
+        {showHelp && (
+          <div className="bg-accent/30 p-3 rounded-md text-sm backdrop-blur-sm mb-2">
+            <p className="font-medium mb-1">Dicas de comandos:</p>
+            <ul className="space-y-1 text-muted-foreground">
+              <li>• Digite "Alarme 8:30 Reunião" para criar um alarme</li>
+              <li>• Digite "Adicionar tarefa: reunião amanhã" para agendar uma tarefa</li>
+              <li>• Use os botões para marcar datas e criar alarmes manualmente</li>
+            </ul>
+          </div>
+        )}
 
         <div className="flex gap-2">
           <Input
             ref={inputRef}
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder={isListening ? "Ouvindo..." : "Digite uma tarefa ou mensagem..."}
+            placeholder={isListening ? "Ouvindo..." : "Digite uma tarefa, alarme ou mensagem..."}
             className="flex-1 ios-input"
             disabled={isListening}
           />

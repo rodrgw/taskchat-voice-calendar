@@ -127,12 +127,12 @@ const ChatInput: React.FC = () => {
               <SelectValue placeholder="Recorrência" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={RecorrenceType.NONE}>Sem recorrência</SelectItem>
-              <SelectItem value={RecorrenceType.DAILY}>Diária</SelectItem>
-              <SelectItem value={RecorrenceType.WEEKLY}>Semanal</SelectItem>
-              <SelectItem value={RecorrenceType.MONTHLY}>Mensal</SelectItem>
-              <SelectItem value={RecorrenceType.YEARLY}>Anual</SelectItem>
-              <SelectItem value={RecorrenceType.CUSTOM}>Personalizada</SelectItem>
+              <SelectItem value={RecurrenceType.NONE}>Sem recorrência</SelectItem>
+              <SelectItem value={RecurrenceType.DAILY}>Diária</SelectItem>
+              <SelectItem value={RecurrenceType.WEEKLY}>Semanal</SelectItem>
+              <SelectItem value={RecurrenceType.MONTHLY}>Mensal</SelectItem>
+              <SelectItem value={RecurrenceType.YEARLY}>Anual</SelectItem>
+              <SelectItem value={RecurrenceType.CUSTOM}>Personalizada</SelectItem>
             </SelectContent>
           </Select>
           

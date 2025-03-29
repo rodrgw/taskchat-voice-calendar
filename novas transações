@@ -1,0 +1,31 @@
+struct AdicionarTransacaoView: View {
+    @State private var descricao = ""
+    @State private var valor = ""
+    @State private var categoria = Categoria.alimentacao
+    @State private var data = Date()
+    @Environment(\.presentationMode) var presentationMode
+    @ObservedObject var viewModel: TransacaoViewModel
+    
+    var body: some View {
+        NavigationView {
+            Form {
+                TextField("Descrição", text: $descricao)
+                TextField("Valor", text: $valor)
+                    .keyboardType(.decimalPad)
+                Picker("Categoria", selection: $categoria) {
+                    ForEach(Categoria.allCases, id: \.self) { categoria in
+                        Text(categoria.rawValue).tag(categoria)
+                    }
+                }
+                DatePicker("Data", selection: $data, displayedComponents: .date)
+            }
+            .navigationBarTitle("Nova Transação", displayMode: .inline)
+            .navigationBarItems(trailing: Button("Salvar") {
+                if let valorDouble = Double(valor) {
+                    viewModel.adicionarTransacao(descricao: descricao, valor: valorDouble, categoria: categoria, data: data)
+                    presentationMode.wrappedValue.dismiss()
+                }
+            })
+        }
+    }
+}

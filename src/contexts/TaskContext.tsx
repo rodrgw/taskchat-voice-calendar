@@ -1,23 +1,29 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { TaskMessage, RecurrenceType } from "@/types";
+import { TaskMessage, RecurrenceType, Alarm } from "@/types";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
 interface TaskContextType {
   messages: TaskMessage[];
+  alarms: Alarm[];
   addUserMessage: (text: string, recurrence?: RecurrenceType, dueDate?: Date, notes?: string) => void;
   addSystemMessage: (text: string) => void;
   toggleTaskComplete: (id: string) => void;
   clearMessages: () => void;
+  addAlarm: (time: Date, label: string) => void;
+  removeAlarm: (id: string) => void;
 }
 
 const TaskContext = createContext<TaskContextType>({
   messages: [],
+  alarms: [],
   addUserMessage: () => {},
   addSystemMessage: () => {},
   toggleTaskComplete: () => {},
   clearMessages: () => {},
+  addAlarm: () => {},
+  removeAlarm: () => {},
 });
 
 export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -33,9 +39,48 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ];
   });
 
+  const [alarms, setAlarms] = useState<Alarm[]>(() => {
+    const savedAlarms = localStorage.getItem("alarms");
+    return savedAlarms ? JSON.parse(savedAlarms) : [];
+  });
+
   useEffect(() => {
     localStorage.setItem("chatMessages", JSON.stringify(messages));
   }, [messages]);
+
+  useEffect(() => {
+    localStorage.setItem("alarms", JSON.stringify(alarms));
+  }, [alarms]);
+
+  // Verificar alarmes a cada minuto
+  useEffect(() => {
+    const checkAlarms = () => {
+      const now = new Date();
+      alarms.forEach(alarm => {
+        const alarmTime = new Date(alarm.time);
+        if (!alarm.triggered && 
+            now.getHours() === alarmTime.getHours() && 
+            now.getMinutes() === alarmTime.getMinutes()) {
+          toast.info(`Alarme: ${alarm.label}`, {
+            duration: 10000,
+          });
+          
+          // Marcar como acionado
+          setAlarms(prev => prev.map(a => 
+            a.id === alarm.id ? {...a, triggered: true} : a
+          ));
+          
+          // Tocar som de alarme (opcional)
+          const audio = new Audio("/alarm-sound.mp3");
+          audio.play().catch(err => console.error("Erro ao tocar som de alarme:", err));
+        }
+      });
+    };
+
+    const interval = setInterval(checkAlarms, 60000); // Verificar a cada minuto
+    
+    return () => clearInterval(interval);
+  }, [alarms]);
 
   const addUserMessage = (text: string, recurrence?: RecurrenceType, dueDate?: Date, notes?: string) => {
     const newMessage: TaskMessage = {
@@ -125,14 +170,35 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     toast.info("Todas as mensagens foram apagadas");
   };
 
+  const addAlarm = (time: Date, label: string) => {
+    const newAlarm: Alarm = {
+      id: uuidv4(),
+      time,
+      label,
+      triggered: false,
+      createdAt: new Date()
+    };
+    
+    setAlarms((prev) => [...prev, newAlarm]);
+    addSystemMessage(`⏰ Alarme configurado para ${time.toLocaleTimeString('pt-BR')}: ${label}`);
+  };
+
+  const removeAlarm = (id: string) => {
+    setAlarms(prev => prev.filter(alarm => alarm.id !== id));
+    toast.info("Alarme removido");
+  };
+
   return (
     <TaskContext.Provider
       value={{
         messages,
+        alarms,
         addUserMessage,
         addSystemMessage,
         toggleTaskComplete,
         clearMessages,
+        addAlarm,
+        removeAlarm,
       }}
     >
       {children}

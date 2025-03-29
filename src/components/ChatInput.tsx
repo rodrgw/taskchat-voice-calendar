@@ -18,12 +18,14 @@ import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Mic, MicOff, Send, Paperclip } from "lucide-react";
+import { CalendarIcon, Mic, MicOff, Send, Paperclip, AlarmClock } from "lucide-react";
 import { RecurrenceType } from "@/types";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useTask } from "@/contexts/TaskContext";
 import { extractDateFromText } from "@/utils/calendarUtils";
 import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { TimePickerInput } from "@/components/TimePickerInput";
 
 const ChatInput: React.FC = () => {
   const [inputText, setInputText] = useState("");
@@ -31,9 +33,12 @@ const ChatInput: React.FC = () => {
   const [dueDate, setDueDate] = useState<Date | undefined>(undefined);
   const [notes, setNotes] = useState<string>("");
   const [showNotesInput, setShowNotesInput] = useState(false);
+  const [alarmTime, setAlarmTime] = useState<Date>(new Date());
+  const [alarmLabel, setAlarmLabel] = useState<string>("");
+  const [showAlarmDialog, setShowAlarmDialog] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   
-  const { addUserMessage } = useTask();
+  const { addUserMessage, addAlarm } = useTask();
   const {
     isListening,
     transcript,
@@ -79,6 +84,18 @@ const ChatInput: React.FC = () => {
     inputRef.current?.focus();
   };
 
+  const handleAlarmSubmit = () => {
+    if (!alarmTime) {
+      toast.error("Por favor, selecione um horário para o alarme");
+      return;
+    }
+
+    addAlarm(alarmTime, alarmLabel || "Alarme");
+    toast.success("Alarme criado com sucesso!");
+    setShowAlarmDialog(false);
+    setAlarmLabel("");
+  };
+
   const toggleVoiceRecognition = () => {
     if (isListening) {
       stopListening();
@@ -89,6 +106,10 @@ const ChatInput: React.FC = () => {
       }
       startListening();
     }
+  };
+
+  const handleTimeChange = (time: Date) => {
+    setAlarmTime(time);
   };
 
   return (
@@ -145,6 +166,54 @@ const ChatInput: React.FC = () => {
             <Paperclip className="h-4 w-4 mr-2" />
             Notas
           </Button>
+
+          <Dialog open={showAlarmDialog} onOpenChange={setShowAlarmDialog}>
+            <DialogTrigger asChild>
+              <Button 
+                type="button" 
+                variant="outline" 
+                className="ios-button"
+              >
+                <AlarmClock className="h-4 w-4 mr-2" />
+                Alarme
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px] glassmorphism">
+              <DialogHeader>
+                <DialogTitle>Criar Novo Alarme</DialogTitle>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <label htmlFor="alarm-time" className="text-right col-span-1">
+                    Horário
+                  </label>
+                  <div className="col-span-3">
+                    <TimePickerInput value={alarmTime} onChange={handleTimeChange} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <label htmlFor="alarm-label" className="text-right col-span-1">
+                    Descrição
+                  </label>
+                  <Input
+                    id="alarm-label"
+                    value={alarmLabel}
+                    onChange={(e) => setAlarmLabel(e.target.value)}
+                    placeholder="Descrição do alarme (opcional)"
+                    className="col-span-3 ios-input"
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setShowAlarmDialog(false)}>
+                  Cancelar
+                </Button>
+                <Button type="button" onClick={handleAlarmSubmit}>
+                  Criar Alarme
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
         
         {showNotesInput && (

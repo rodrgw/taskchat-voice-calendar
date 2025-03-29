@@ -2,6 +2,7 @@
 import React, { useRef, useEffect } from "react";
 import ChatMessage from "./ChatMessage";
 import ChatInput from "./ChatInput";
+import AlarmsList from "./AlarmsList";
 import { useTask } from "@/contexts/TaskContext";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "lucide-react";
@@ -56,6 +57,8 @@ const ChatContainer: React.FC = () => {
       </div>
       
       <div className="flex-1 overflow-y-auto p-4">
+        <AlarmsList />
+        
         {messages.map((message) => (
           <ChatMessage key={message.id} message={message} />
         ))}

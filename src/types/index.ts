@@ -28,3 +28,11 @@ export interface CalendarEvent {
   recurrence?: RecurrenceType;
   notes?: string;
 }
+
+export interface Alarm {
+  id: string;
+  time: Date;
+  label: string;
+  triggered: boolean;
+  createdAt: Date;
+}

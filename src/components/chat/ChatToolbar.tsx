@@ -21,8 +21,7 @@ import {
   CalendarIcon, 
   Paperclip, 
   AlarmClock, 
-  HelpCircle,
-  Newspaper 
+  HelpCircle 
 } from "lucide-react";
 import { RecurrenceType } from "@/types";
 import {
@@ -31,7 +30,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Link } from "react-router-dom";
 
 interface ChatToolbarProps {
   dueDate: Date | undefined;
@@ -90,7 +88,6 @@ const ChatToolbar: React.FC<ChatToolbarProps> = ({
           <SelectValue placeholder="Recorrência" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={RecurrenceType.NONE}>Sem recorrência</SelectItem>
           <SelectItem value={RecurrenceType.DAILY}>Diária</SelectItem>
           <SelectItem value={RecurrenceType.WEEKLY}>Semanal</SelectItem>
           <SelectItem value={RecurrenceType.MONTHLY}>Mensal</SelectItem>
@@ -118,17 +115,6 @@ const ChatToolbar: React.FC<ChatToolbarProps> = ({
         <AlarmClock className="h-4 w-4 mr-2" />
         Alarme
       </Button>
-
-      <Link to="/newsletter">
-        <Button 
-          type="button" 
-          variant="outline" 
-          className="ios-button"
-        >
-          <Newspaper className="h-4 w-4 mr-2" />
-          Newsletter
-        </Button>
-      </Link>
       
       <TooltipProvider>
         <Tooltip>

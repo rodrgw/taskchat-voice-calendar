@@ -1,1 +1,11 @@
 
+enum Categoria: String, CaseIterable {
+    case alimentacao = "Alimentação"
+    case transporte = "Transporte"
+    case moradia = "Moradia"
+    case saude = "Saúde"
+    case educacao = "Educação"
+    case lazer = "Lazer"
+    case notas = "Notas"
+    case newsletter = "Newsletter"
+}

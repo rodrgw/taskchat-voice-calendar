@@ -1,3 +1,4 @@
+
 struct AdicionarTransacaoView: View {
     @State private var descricao = ""
     @State private var valor = ""

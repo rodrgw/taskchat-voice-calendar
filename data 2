@@ -1,3 +1,4 @@
+
 func salvarTransacoes() {
     if let dados = try? JSONEncoder().encode(transacoes) {
         UserDefaults.standard.set(dados, forKey: "transacoes")

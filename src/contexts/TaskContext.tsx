@@ -1,3 +1,4 @@
+
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { TaskMessage, RecurrenceType, Alarm } from "@/types";
 import { toast } from "sonner";
@@ -210,24 +211,29 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
       
-      if (containsAlarmKeyword && timeMatch) {
-        let hours = parseInt(timeMatch[1]);
-        const minutes = parseInt(timeMatch[2]);
-        const period = timeMatch[3]?.toLowerCase();
-        
-        if (period === 'pm' && hours < 12) {
-          hours += 12;
-        } else if (period === 'am' && hours === 12) {
-          hours = 0;
+      if (containsAlarmKeyword) {
+        const timeMatch = text.match(timePattern);
+        if (timeMatch) {
+          let hours = parseInt(timeMatch[1]);
+          const minutes = parseInt(timeMatch[2]);
+          const period = timeMatch[3]?.toLowerCase();
+          
+          if (period === 'pm' && hours < 12) {
+            hours += 12;
+          } else if (period === 'am' && hours === 12) {
+            hours = 0;
+          }
+          
+          const now = new Date();
+          const alarmTime = new Date();
+          alarmTime.setHours(hours, minutes, 0, 0);
+          
+          addAlarm(alarmTime, text.replace(/alarme|despertador|acordar|despertar|alerta/gi, '').trim(), undefined, undefined);
+          addSystemMessage(`⏰ Alarme configurado para ${alarmTime.toLocaleTimeString('pt-BR')}: ${text.replace(/alarme|despertador|acordar|despertar|alerta/gi, '').trim()}`);
+          toast.success("Alarme criado com sucesso!");
+        } else {
+          addSystemMessage("Não consegui entender a hora do alarme. Tente dizer algo como 'Alarme para 7:30 acordar'");
         }
-        
-        const now = new Date();
-        const alarmTime = new Date();
-        alarmTime.setHours(hours, minutes, 0, 0);
-        
-        addAlarm(alarmTime, text.replace(/alarme|despertador|acordar|despertar|alerta/gi, '').trim(), undefined, undefined);
-        addSystemMessage(`⏰ Alarme configurado para ${alarmTime.toLocaleTimeString('pt-BR')}: ${text.replace(/alarme|despertador|acordar|despertar|alerta/gi, '').trim()}`);
-        toast.success("Alarme criado com sucesso!");
       } else if (containsTaskKeyword) {
         addSystemMessage(`✅ Tarefa adicionada: "${text}"`);
         

@@ -3,9 +3,10 @@ import { useTheme } from "@/contexts/ThemeContext";
 import ChatContainer from "@/components/ChatContainer";
 import TaskCalendar from "@/components/TaskCalendar";
 import { Button } from "@/components/ui/button";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, Newspaper } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Link } from "react-router-dom";
 
 const Index = () => {
   const { theme, toggleTheme } = useTheme();
@@ -14,7 +15,12 @@ const Index = () => {
   if (isMobile) {
     return (
       <div className="flex flex-col h-screen">
-        <div className="p-2 flex justify-end">
+        <div className="p-2 flex justify-between items-center">
+          <Link to="/newsletter">
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <Newspaper className="h-5 w-5" />
+            </Button>
+          </Link>
           <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
             {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </Button>
@@ -40,7 +46,12 @@ const Index = () => {
 
   return (
     <div className="flex flex-col h-screen">
-      <div className="p-4 flex justify-end">
+      <div className="p-4 flex justify-between items-center">
+        <Link to="/newsletter">
+          <Button variant="ghost" size="icon" className="rounded-full">
+            <Newspaper className="h-5 w-5" />
+          </Button>
+        </Link>
         <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
           {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </Button>

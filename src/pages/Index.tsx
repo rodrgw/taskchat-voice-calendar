@@ -11,49 +11,28 @@ const Index = () => {
   const { theme, toggleTheme } = useTheme();
   const isMobile = useIsMobile();
 
-  if (isMobile) {
-    return (
-      <div className="flex flex-col h-screen">
-        <div className="p-2 flex justify-end items-center">
-          <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
-            {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </Button>
-        </div>
-        
-        <Tabs defaultValue="chat" className="flex-1 flex flex-col">
-          <TabsList className="mx-auto rounded-full">
-            <TabsTrigger value="chat" className="rounded-full px-6">Chat</TabsTrigger>
-            <TabsTrigger value="calendar" className="rounded-full px-6">Calendário</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="chat" className="flex-1 flex flex-col">
-            <ChatContainer />
-          </TabsContent>
-          
-          <TabsContent value="calendar" className="flex-1 p-4">
-            <TaskCalendar />
-          </TabsContent>
-        </Tabs>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col h-screen">
-      <div className="p-4 flex justify-end items-center">
+      <div className="p-2 flex justify-end items-center">
         <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
           {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </Button>
       </div>
       
-      <div className="flex flex-1 overflow-hidden">
-        <div className="w-[60%] border-r">
+      <Tabs defaultValue="chat" className="flex-1 flex flex-col">
+        <TabsList className="mx-auto rounded-full">
+          <TabsTrigger value="chat" className="rounded-full px-6">Chat</TabsTrigger>
+          <TabsTrigger value="calendar" className="rounded-full px-6">Calendário</TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="chat" className="flex-1 flex flex-col">
           <ChatContainer />
-        </div>
-        <div className="w-[40%] p-6 overflow-y-auto">
+        </TabsContent>
+        
+        <TabsContent value="calendar" className="flex-1 p-4">
           <TaskCalendar />
-        </div>
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };

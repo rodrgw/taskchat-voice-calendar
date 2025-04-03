@@ -52,7 +52,7 @@ const TaskCalendar: React.FC = () => {
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle>Calendar</CardTitle>
+        <CardTitle>Calendário</CardTitle>
       </CardHeader>
       <CardContent className="pb-6">
         <Calendar
@@ -75,9 +75,9 @@ const TaskCalendar: React.FC = () => {
         <div className="mt-6">
           <h3 className="font-medium text-lg mb-2">
             {selectedDate ? (
-              `Events for ${selectedDate.toLocaleDateString()}`
+              `Eventos para ${selectedDate.toLocaleDateString()}`
             ) : (
-              'Select a date to view events'
+              'Selecione uma data para ver os eventos'
             )}
           </h3>
           
@@ -104,7 +104,7 @@ const TaskCalendar: React.FC = () => {
               ))}
             </ul>
           ) : (
-            <p className="text-muted-foreground">No events scheduled for this day.</p>
+            <p className="text-muted-foreground">Não há eventos para este dia.</p>
           )}
         </div>
       </CardContent>

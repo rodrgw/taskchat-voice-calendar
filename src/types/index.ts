@@ -29,6 +29,20 @@ export interface CalendarEvent {
   notes?: string;
 }
 
+export interface FlightPrice {
+  id: string;
+  origin: string;
+  destination: string;
+  departureDate: Date;
+  departureTime: Date;
+  returnDate?: Date;
+  price: number;
+  airline: string;
+  flightNumber: string;
+  duration?: string;
+  numStops?: number;
+}
+
 export interface Alarm {
   id: string;
   time: Date;
@@ -39,4 +53,3 @@ export interface Alarm {
   excludeDates?: Date[];
   lastTriggered?: Date;
 }
-

@@ -12,7 +12,7 @@ const Index = () => {
   const isMobile = useIsMobile();
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen bg-background">
       <div className="p-2 flex justify-end items-center">
         <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
           {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -20,7 +20,7 @@ const Index = () => {
       </div>
       
       <Tabs defaultValue="chat" className="flex-1 flex flex-col">
-        <TabsList className="mx-auto rounded-full">
+        <TabsList className="mx-auto rounded-full bg-secondary">
           <TabsTrigger value="chat" className="rounded-full px-6">Chat</TabsTrigger>
           <TabsTrigger value="calendar" className="rounded-full px-6">Calendário</TabsTrigger>
         </TabsList>

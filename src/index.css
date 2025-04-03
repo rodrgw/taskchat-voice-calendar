@@ -37,33 +37,33 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 0 0% 0%; /* Preto puro #000000 */
+    --foreground: 0 0% 100%; /* Branco #FFFFFF */
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 0 0% 7%; /* Cinza muito escuro #121212 */
+    --card-foreground: 0 0% 88%; /* Cinza claro #E0E0E0 */
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 0 0% 7%; /* Cinza muito escuro #121212 */
+    --popover-foreground: 0 0% 100%; /* Branco #FFFFFF */
 
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 210 100% 56%; /* Azul brilhante #1E90FF */
+    --primary-foreground: 0 0% 100%; /* Branco para texto sobre azul */
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 0 0% 12%; /* Cinza escuro #1F1F1F */
+    --secondary-foreground: 0 0% 88%; /* Cinza claro #E0E0E0 */
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 0 0% 12%; /* Cinza escuro #1F1F1F */
+    --muted-foreground: 0 0% 63%; /* Cinza médio para texto menos importante */
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 0 0% 12%; /* Cinza escuro #1F1F1F */
+    --accent-foreground: 0 0% 88%; /* Cinza claro #E0E0E0 */
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 24 100% 50%; /* Laranja #FF9800 */
+    --destructive-foreground: 0 0% 100%; /* Branco para texto sobre laranja */
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --border: 0 0% 12%; /* Cinza escuro #1F1F1F para bordas */
+    --input: 0 0% 12%; /* Cinza escuro #1F1F1F */
+    --ring: 210 100% 56%; /* Azul brilhante #1E90FF */
   }
 }
 
@@ -96,6 +96,6 @@
   }
   
   .glassmorphism {
-    @apply backdrop-blur-xl bg-white/10 border border-white/20;
+    @apply backdrop-blur-xl bg-black/40 border border-white/10;
   }
 }

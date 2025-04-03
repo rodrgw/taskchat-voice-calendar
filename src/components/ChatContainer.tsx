@@ -30,11 +30,11 @@ const ChatContainer: React.FC = () => {
   return (
     <div className="flex flex-col h-full">
       <div className="flex justify-between items-center p-4 border-b">
-        <h2 className="font-semibold text-xl">Assistente de Tarefas</h2>
+        <h2 className="font-semibold text-xl mx-auto">TaskChat</h2>
         
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="ios-button">
+            <Button variant="ghost" size="sm" className="ios-button absolute right-4">
               <Trash2 className="h-4 w-4 mr-2" />
               Limpar Chat
             </Button>
@@ -71,3 +71,4 @@ const ChatContainer: React.FC = () => {
 };
 
 export default ChatContainer;
+

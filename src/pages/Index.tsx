@@ -13,7 +13,7 @@ const Index = () => {
 
   return (
     <div className="flex flex-col h-screen bg-background">
-      <div className="p-2 flex justify-end items-center">
+      <div className="p-2 flex justify-end items-center bg-background/50 backdrop-blur-sm">
         <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
           {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </Button>
